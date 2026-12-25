@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recap</title>
+<style>
+:root{--bg:#070a12;--card:#111726cc;--line:#ffffff14;--text:#e8ecf6;--mute:#8b93a7;--g:#22e3a1;--r:#ff5c7a;--b:#5b8cff;--p:#a46bff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.45 system-ui,"Segoe UI",sans-serif;min-height:100vh}
+.orb{position:fixed;width:520px;height:520px;border-radius:50%;filter:blur(120px);opacity:.22;z-index:-1;animation:float 16s ease-in-out infinite alternate}
+@keyframes float{to{transform:translate(160px,90px) scale(1.2)}}
+header{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#070a12d9;backdrop-filter:blur(14px);z-index:5}
+.logo{font-weight:800;font-size:19px;background:linear-gradient(90deg,var(--g),var(--b),var(--p),var(--g));background-size:300%;-webkit-background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:300%}}
+.live{width:8px;height:8px;border-radius:50%;background:var(--g);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #22e3a188}100%{box-shadow:0 0 0 10px #22e3a100}}
+nav{display:flex;gap:4px;margin-left:14px}
+button,select,input,textarea{font:inherit;color:var(--text);background:#ffffff0c;border:1px solid var(--line);border-radius:10px;padding:8px 13px;outline:none}
+button{cursor:pointer;transition:.2s}button:hover{transform:translateY(-2px);border-color:var(--b)}
+button.on{background:linear-gradient(135deg,var(--b),var(--p));border-color:transparent}
+select option{background:#111726}
+main{max-width:1240px;margin:auto;padding:22px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.card{grid-column:span 12;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;animation:rise .6s cubic-bezier(.2,.8,.2,1) backwards;transition:border-color .25s,transform .25s;min-width:0}
+.card:hover{border-color:#5b8cff66}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.98)}}
+.still .card{animation:none}
+.k{grid-column:span 3}.k:hover{transform:translateY(-4px)}
+.wide{grid-column:span 8}.side{grid-column:span 4}.half{grid-column:span 6}
+@media(max-width:900px){.k{grid-column:span 6}.wide,.side,.half{grid-column:span 12}}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin-bottom:10px}
+.big{font-size:30px;font-weight:750;font-variant-numeric:tabular-nums}
+.up{color:var(--g)}.down{color:var(--r)}.mute{color:var(--mute)}
+svg{display:block;width:100%;overflow:visible}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.still .draw{animation:none;stroke-dashoffset:0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{height:44px;overflow:hidden;white-space:nowrap;border-radius:9px;background:#ffffff08;padding:4px 7px;font-size:11px;color:var(--mute);transition:.2s}
+.day{cursor:pointer}.day:hover{transform:scale(1.1);outline:1px solid var(--b)}
+.dt{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px;animation:rise .4s backwards}.dt img{cursor:zoom-in}.day b{display:block;font-size:13px;color:var(--text)}
+.ring{width:150px;height:150px;margin:auto;border-radius:50%;display:grid;place-items:center;transition:--v 1.3s}
+.ring div{width:118px;height:118px;border-radius:50%;background:#111726;display:grid;place-items:center;align-content:center}
+@property --v{syntax:"<number>";inherits:false;initial-value:0}
+.bar{display:grid;grid-template-columns:110px 1fr 64px;gap:10px;align-items:center;margin:9px 0}
+.bar i{display:block;height:10px;border-radius:9px;transform-origin:left;animation:grow 1s ease backwards}
+.still .bar i{animation:none}
+@keyframes grow{from{transform:scaleX(0)}}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--mute);font-size:11px;text-transform:uppercase;padding:8px}
+td{padding:11px 8px;border-top:1px solid var(--line);white-space:nowrap}tbody tr{cursor:pointer;transition:.2s}tbody tr:hover{background:#5b8cff1c}
+.tag{padding:3px 9px;border-radius:20px;font-size:12px;background:#ffffff12}
+.tag.Win,.tag.Long{background:#22e3a126;color:var(--g)}.tag.Loss,.tag.Short{background:#ff5c7a26;color:var(--r)}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#0e1320;border-left:1px solid var(--line);padding:22px;overflow:auto;transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);z-index:10;box-shadow:-30px 0 60px #0009}
+#drawer.open{transform:none}
+#drawer label{display:block;color:var(--mute);font-size:12px;margin:12px 0 5px}
+#drawer input,#drawer select,#drawer textarea{width:100%}
+#drawer img{width:100%;border-radius:12px;margin-top:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.stars span{font-size:28px;cursor:pointer;color:#ffffff30;transition:.15s;display:inline-block}.stars span:hover{transform:scale(1.35) rotate(12deg)}.stars span.lit{color:#ffc857}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,150px);background:linear-gradient(135deg,var(--b),var(--p));padding:12px 22px;border-radius:30px;transition:.5s;z-index:20}
+#toast:not(.show){opacity:0}#toast.show{transform:translate(-50%,0)}
+.bit{position:fixed;width:8px;height:12px;z-index:30;pointer-events:none}
+.tape{overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--line);padding:7px 0;font-size:12px}
+.tape div{display:inline-block;animation:scroll 30s linear infinite}.tape span{margin-right:34px}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+:root{--bg:#06080f;--card:#0d1220b8;--line:#ffffff0f}
+#wall{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+header{position:fixed;left:0;top:0;bottom:0;width:210px;flex-direction:column;align-items:stretch;flex-wrap:nowrap;padding:24px 14px;border:0;border-right:1px solid var(--line);background:#080b14cc}
+.logo{font-size:15px;padding:0 10px}#mode{font-size:11px;padding:0 10px}
+nav{flex-direction:column;margin:22px 0 0}nav button{text-align:left;background:none;border-color:transparent;color:var(--mute);padding:11px 14px}
+nav button:hover{transform:translateX(4px);color:var(--text);border-color:transparent}
+nav button.on{background:#5b8cff1f;color:var(--text);box-shadow:inset 3px 0 0 var(--b)}
+main{margin:0 0 0 210px;max-width:1280px;padding:30px}
+.card{backdrop-filter:blur(18px);border-radius:22px;padding:22px}.card:hover{border-color:#ffffff24}
+h3{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500}
+.hero{grid-column:span 12}.net{font-size:52px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.stat{display:flex;gap:40px;flex-wrap:wrap;margin:14px 0 8px}.stat b{display:block;font-size:20px}.stat span{color:var(--mute);font-size:12px}
+.plot{position:relative;cursor:crosshair}
+#cross{position:absolute;top:0;bottom:0;width:1px;background:#ffffff40;display:none;pointer-events:none}
+#tip{position:absolute;top:0;transform:translateX(-50%);background:#e8ecf6;color:#0b0f1a;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap;display:none;pointer-events:none}
+.insight{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.insight i{font-style:normal;font-size:20px}
+@media(max-width:800px){header{position:static;width:auto;flex-direction:row;flex-wrap:wrap;gap:8px}nav{flex-direction:row;margin:0;overflow-x:auto;max-width:100%;flex:1 1 100%}nav button{white-space:nowrap}main{margin:0;padding:16px}}
+.whatif{float:right;font-size:12px}
+.streaks{display:grid;grid-template-columns:1fr 1fr;gap:16px;grid-column:span 12}@media(max-width:700px){.streaks{grid-template-columns:1fr}}
+.streaks .card{grid-column:auto;display:flex;gap:18px;align-items:center}
+.fx{font-size:46px;display:inline-block}.lit .fx{animation:flicker 1.1s ease-in-out infinite alternate;filter:drop-shadow(0 0 14px currentColor)}
+@keyframes flicker{to{transform:scale(1.18) rotate(5deg)}}
+.pips{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}.pips i{width:14px;height:14px;border-radius:4px;background:var(--g);animation:rise .5s backwards}.pips i.L{background:var(--r)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:14px}
+.badge{text-align:center;border:1px solid var(--line);border-radius:16px;padding:14px 8px;transition:.3s}.badge b{font-size:30px;display:block}
+.badge small{color:var(--mute);display:block}.badge:not(.got){filter:grayscale(1);opacity:.4}.badge.got{border-color:#ffc85766;background:#ffc85712}.badge.got:hover{transform:translateY(-5px) rotate(-2deg)}
+.xp{height:12px;border-radius:9px;background:#ffffff12;overflow:hidden;margin:10px 0 4px}.xp i{display:block;height:100%;background:linear-gradient(90deg,var(--b),var(--p),var(--g));transform-origin:left;animation:grow 1.2s ease backwards}
+.tilt{grid-column:span 12;border-radius:16px;padding:14px 20px;background:#ff5c7a1f;border:1px solid #ff5c7a80;animation:warn 1.4s infinite alternate}
+@keyframes warn{to{box-shadow:0 0 28px #ff5c7a66}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chips button{border-radius:30px;padding:6px 16px}
+.deck{grid-column:span 12;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.tc{grid-column:auto;cursor:pointer;position:relative;overflow:hidden;padding:18px}.tc:hover{transform:translateY(-6px);box-shadow:0 18px 40px #0008}
+.tc:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.tc .top,.kv{display:flex;justify-content:space-between;align-items:center;gap:8px}.tc .r{font-size:24px;font-weight:750;color:var(--c)}
+.ladder{position:relative;height:8px;border-radius:8px;margin:18px 0 8px;background:linear-gradient(90deg,#ff5c7a66 var(--e),#22e3a166 var(--e))}
+.ladder b{position:absolute;top:-4px;width:3px;height:16px;border-radius:3px;background:#fff;left:var(--e)}
+.ladder i{position:absolute;top:-3px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c);left:var(--x);animation:slide 1s cubic-bezier(.2,.8,.2,1)}
+@keyframes slide{from{left:var(--e)}}
+.still .ladder i{animation:none}
+.third{grid-column:span 4}@media(max-width:1000px){.third{grid-column:span 12}}
+.cols{display:flex;gap:8px;align-items:flex-end;height:170px}.cols div{flex:1;text-align:center;font-size:11px;color:var(--mute);display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.cols i{display:block;border-radius:7px 7px 3px 3px;transform-origin:bottom;animation:up .9s cubic-bezier(.2,.8,.2,1) backwards;min-height:3px}
+@keyframes up{from{transform:scaleY(0)}}.still .cols i{animation:none}
+.legend{display:flex;justify-content:space-between;padding:5px 0;font-size:13px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+.meter{height:12px;border-radius:9px;background:#ffffff12;overflow:hidden;margin:6px 0 14px}.meter i{display:block;height:100%;border-radius:9px;transform-origin:left;animation:grow 1.1s cubic-bezier(.2,.8,.2,1) backwards}.still .meter i{animation:none}
+.acc{grid-column:span 6}@media(max-width:900px){.acc{grid-column:span 12}}
+#form label{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}#form input,#form select{width:100%}
+.fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:14px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+.chbar{position:relative;height:22px;border-radius:12px;background:#ffffff14;overflow:hidden;margin:8px 0 18px}.chbar i{display:block;height:100%;background:linear-gradient(90deg,#2962ff,#22e3a1);box-shadow:0 0 18px #22e3a1;animation:chgrow 1s ease}.chbar em{position:absolute;top:0;bottom:0;width:2px;background:#0006}@keyframes chgrow{from{width:0}}.still .chbar i{animation:none}.sess{grid-column:span 4}.sess.lit{box-shadow:0 0 30px #22e3a144}@media(max-width:800px){.sess{grid-column:1/-1}}#card{display:block;width:100%;max-width:440px;margin:14px auto;border-radius:18px;box-shadow:0 24px 60px #000a}
+
+html.light{--bg:#f3f5fa;--card:#ffffffe0;--line:#14182418;--text:#141824;--mute:#5d6579;--g:#0a8f63;--r:#d12f4f;--b:#2962ff;--p:#7c4dff}
+.light header{background:#ffffffe6}.light select option{background:#fff}.light #drawer{background:#fff;box-shadow:-30px 0 60px #14182433}
+.light button,.light select,.light input,.light textarea{background:#1418240a}.light button.on{background:linear-gradient(135deg,var(--b),var(--p))}.light button.on,.light #toast,.light nav button.on{color:#fff}.light nav button{background:none}.light nav button.on{background:var(--b)}
+.light .card:hover{border-color:#2962ff55}.light .day{background:#1418240a}.light .ring div{background:#fff}.light .tag{background:#14182412}.light .tag.Win,.light .tag.Long{background:#0a8f631f}.light .tag.Loss,.light .tag.Short{background:#d12f4f1f}
+.light .xp,.light .meter,.light .chbar{background:#14182414}.light .stars span{color:#14182430}.light .stars span.lit{color:#e0a100}.light .ladder b{background:#141824}.light #cross{background:#14182440}.light #tip{background:#141824;color:#fff}
+.light .tc:hover{box-shadow:0 18px 40px #14182422}.light .badge.got{background:#ffc85730}.light .logo path[stroke="#fff"]{stroke:#141824}
+
+.orbit{position:relative;height:330px;padding:0;overflow:hidden}.orbit canvas{position:absolute;inset:0;width:100%;height:100%}
+.ohud{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}.ohud small{letter-spacing:.14em;color:var(--mute);font-size:11px}
+.ohud b{display:block;font-size:46px;font-weight:800;letter-spacing:-.03em;text-shadow:0 0 30px #5b8cff55}.ohud span{color:var(--mute);font-size:13px}
+.oleg{position:absolute;left:20px;bottom:14px;font-size:12px;color:var(--mute)}.oleg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 10px}
+.card{box-shadow:inset 0 1px #ffffff14}.light .card{box-shadow:0 8px 30px #14182410}.light .ohud b{text-shadow:none}
+
+/* 3D layer: tilt + glare, rise-in, floating stats, 3D bars */
+#main{perspective:1400px}
+.card{transform-style:preserve-3d;will-change:transform;position:relative;overflow:hidden}
+.card.tl{transition:transform .08s linear,border-color .25s}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(420px circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.16),transparent 55%);border-radius:inherit}
+.light .card::after{background:radial-gradient(420px circle at var(--gx,50%) var(--gy,0%),rgba(41,98,255,.10),transparent 55%)}
+.card.tl:hover::after{opacity:1}
+@keyframes rise3{from{opacity:0;transform:translateY(34px) rotateX(14deg) scale(.97)}to{opacity:1;transform:none}}
+.card{animation:rise3 .75s cubic-bezier(.2,.8,.2,1) backwards}
+.grid>.card:nth-child(2){animation-delay:.06s}.grid>.card:nth-child(3){animation-delay:.12s}.grid>.card:nth-child(4){animation-delay:.18s}.grid>.card:nth-child(5){animation-delay:.24s}.grid>.card:nth-child(6){animation-delay:.3s}
+.stat>div,.strip>div{transition:transform .3s cubic-bezier(.2,.8,.2,1);transform:translateZ(30px)}
+.card.tl .stat>div,.card.tl .strip>div{transform:translateZ(46px)}
+.ohud{transform:translate(-50%,-50%) translateZ(60px)}
+.bars3{height:210px;padding-bottom:28px!important;display:flex;align-items:flex-end;justify-content:center;gap:14px;perspective:900px;padding-top:20px}
+.bars3 .col{position:relative;width:26px;height:var(--h);transform-style:preserve-3d;transform:rotateX(-18deg) rotateY(-28deg);transform-origin:bottom;animation:grow3 .9s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:var(--d)}
+.bars3 .col b{position:absolute;display:block}
+.bars3 .f{inset:0;background:var(--c);transform:translateZ(13px)}.bars3 .s{top:0;bottom:0;right:-13px;width:26px;background:var(--c2);transform:rotateY(90deg)}
+.bars3 .t{left:0;right:0;top:-13px;height:26px;background:var(--c);filter:brightness(1.25);transform:rotateX(90deg)}
+.bars3 .col i{position:absolute;bottom:-20px;left:-4px;font-style:normal;font-size:10px;color:var(--mute);width:34px;text-align:center}
+.bars3 .col u{position:absolute;top:-30px;left:-8px;width:42px;text-align:center;font-size:11px;text-decoration:none;transform:translateZ(20px);color:var(--tx)}
+@keyframes grow3{from{transform:rotateX(-18deg) rotateY(-28deg) scaleY(.02)}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}.bars3 .col{animation:none}}
+html{color-scheme:dark}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{filter:invert(.85) hue-rotate(180deg);opacity:.55;border-radius:6px}input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:pointer}
+</style></head><body>
+<canvas id="wall"></canvas>
+<header><span class="logo"><svg width="22" height="22" viewBox="30 25 130 150" style="display:inline-block;width:22px;height:22px;vertical-align:-4px"><path d="M62 32V168" stroke="#22e3a1" stroke-width="6" stroke-linecap="round"/><rect x="47" y="50" width="30" height="100" rx="6" fill="#22e3a1"/><path d="M62 56h38a29 29 0 0 1 0 58H78M104 114l40 38" stroke="#fff" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> RECAP</span><span class="mute" id="mode"></span>
+<nav id="nav"></nav><span style="flex:1"></span>
+<select id="range"><option value="0">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select>
+<button id="csv" style="margin-top:8px">Export CSV</button></header>
+<main id="main"></main><aside id="drawer"></aside><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let accounts=[], editing=null, kind="prop", chip="All", whatIf=false, trades=[], page="Accounts", current=null, openId=null, last="", month=new Date(), filter="", shotUrl="";
+
+
+function day(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+/* This page is sandboxed; app.js passes requests to the extension. */
+let seq=0;const waiting={};
+addEventListener("message",e=>{if(e.source!==parent||!waiting[e.data.seq])return;const[ok,no]=waiting[e.data.seq];delete waiting[e.data.seq];
+  e.data.error?no(Error(e.data.error)):ok({json:async()=>e.data.result,blob:async()=>e.data.result})});
+function api(path,body){return new Promise((ok,no)=>{waiting[++seq]=[ok,no];parent.postMessage({seq,path,body},"*")})}
+/* R multiple: from the exit price when given, else from the result */
+function R(t){
+  if(t.exit!=null&&t.entry!=null&&t.stop!=null&&t.entry!=t.stop)return(t.exit-t.entry)/(t.entry-t.stop);
+  return t.result=="Win"?t.rr||0:t.result=="Loss"?-1:t.result=="Breakeven"?0:null;
+}
+const sum=a=>a.reduce((x,y)=>x+y,0), sign=v=>(v>0?"+":"")+v.toFixed(2), cls=v=>v>0?"up":v<0?"down":"mute";
+function view(){
+  const d=+$("#range").value, min=d?day(new Date(Date.now()-(d-1)*86400000)):"";
+  return scoped().filter(t=>t.created>=min);
+}
+/* current: an account id, 0 for trades with no account, null on the home screen */
+function scoped(){return current===null?trades:trades.filter(t=>current?t.account_id==current:!accounts.some(a=>a.id==t.account_id))}
+function enter(id){current=id;page="Dashboard";filter="";chip="All";editing=null;render();scrollTo(0,0)}
+function home(){current=null;page="Accounts";editing=null;render()}
+function stats(list){
+  const done=list.filter(t=>R(t)!=null).reverse(), rs=done.map(R), w=rs.filter(v=>v>0), l=rs.filter(v=>v<0);
+  const nz=rs.filter(v=>v);let streak=0;for(let i=nz.length-1;i>=0&&(nz[i]>0)==(nz.at(-1)>0);i--)streak++;
+  let bestW=0,bestL=0,cw=0,cl=0;nz.forEach(v=>{cw=v>0?cw+1:0;cl=v<0?cl+1:0;bestW=Math.max(bestW,cw);bestL=Math.max(bestL,cl)});
+  let run=0,peak=0,dd=0;const curve=[0,...rs.map(v=>{run+=v;peak=Math.max(peak,run);dd=Math.max(dd,peak-run);return run})];
+  return{done,curve,dd,streak,bestW,bestL,nowW:cw,nowL:cl,hot:!nz.length||nz.at(-1)>0,total:sum(rs),win:w.length+l.length?100*w.length/(w.length+l.length):0,
+    pf:l.length?sum(w)/-sum(l):w.length?Infinity:0,exp:rs.length?sum(rs)/rs.length:0,
+    clean:done.length?100*done.filter(t=>!t.mistake).length/done.length:0,
+    money:sum(done.map(t=>R(t)*(t.risk||0)))};
+}
+const kpi=(name,val,suffix,color,sub,i)=>`<div class="card k" style="animation-delay:${i*.07}s"><h3>${name}</h3><div class="big ${color}" data-n="${val}" data-s="${suffix}">0</div><div class="mute">${sub}</div></div>`;
+function chart(c,ghost){
+  const all=[...c,...(ghost||[])],min=Math.min(...all),max=Math.max(...all),span=max-min||1,
+  line=a=>"M"+a.map((v,i)=>[a.length>1?i/(a.length-1)*1000:0,190-(v-min)/span*180].join(" ")).join(" L"),path=line(c);
+  return`<div class="plot" data-c="${c.join()}" onmousemove="hover(event,this)" onmouseleave="this.querySelectorAll('#cross,#tip').forEach(e=>e.style.display='none')">
+  <svg viewBox="0 0 1000 200" preserveAspectRatio="none" style="height:240px"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#22e3a1" stop-opacity=".28"/><stop offset="1" stop-color="#22e3a1" stop-opacity="0"/></linearGradient></defs>
+  <path d="${path} L1000 200 L0 200Z" fill="url(#f)"/><path class="draw" pathLength="1" d="${path}" fill="none" stroke="#22e3a1" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+  ${c.length<=60?c.map((v,i)=>`<circle cx="${c.length>1?i/(c.length-1)*1000:0}" cy="${190-(v-min)/span*180}" r="${i==c.length-1?6:3.2}" fill="${i&&v<c[i-1]?"#ff5c7a":"#22e3a1"}" style="filter:drop-shadow(0 0 5px ${i&&v<c[i-1]?"#ff5c7a":"#22e3a1"})" vector-effect="non-scaling-stroke"/>`).join(""):""}${ghost?`<path d="${line(ghost)}" fill="none" stroke="#ffc857" stroke-width="2" stroke-dasharray="7 6" vector-effect="non-scaling-stroke"/>`:""}</svg><div id="cross"></div><div id="tip"></div></div>`;
+}
+function hover(e,el){
+  const c=el.dataset.c.split(",").map(Number),box=el.getBoundingClientRect(),i=Math.round(Math.max(0,Math.min(1,(e.clientX-box.left)/box.width))*(c.length-1)),x=c.length>1?i/(c.length-1)*box.width:0;
+  const cross=el.querySelector("#cross"),tip=el.querySelector("#tip");cross.style.display=tip.style.display="block";cross.style.left=tip.style.left=x+"px";
+  tip.textContent=`Trade ${i} · ${sign(c[i])}R`;
+}
+/* Same trades, skipping the ones tagged with a mistake */
+function cleanCurve(done){let run=0;return[0,...done.map(t=>run+=t.mistake?0:R(t))]}
+function streakCards(s){
+  const nz=s.done.map(R).filter(v=>v).slice(-12);
+  const card=(kind,icon,color,now,best,word,extra)=>`<div class="card ${now?"lit":""}"><span class="fx" style="color:var(--${color})">${icon}</span><div style="flex:1"><h3 style="margin:0">${kind} streak</h3><div class="big" style="color:var(--${color})">${now}</div><small class="mute">${word} ${best}</small>${extra}</div></div>`;
+  return`<div class="streaks">${card("Win","🔥","g",s.nowW,s.bestW,"best",`<div class="pips">${nz.map((v,i)=>`<i class="${v<0?"L":""}" title="${sign(v)}R" style="animation-delay:${i*.05}s"></i>`).join("")}</div>`)}
+  ${card("Loss","🧊","r",s.nowL,s.bestL,"worst",`<div class="mute" style="margin-top:8px">${s.nowL>=3?"Cold run. Cut size or take a break.":s.nowL?"Stick to your plan on the next one.":"No losing run right now."}</div>`)}</div>`;
+}
+const money=t=>{const v=R(t);return v==null||!t.risk?0:v*t.risk}, cash=(c,v)=>(v<0?"-":"")+c+Math.round(Math.abs(v)).toLocaleString(c=="$"?"en-US":"en-IN");
+// Balance and drawdown: trades plus payouts, deposits and withdrawals, in date order.
+function ledger(a, mine, money, today) {
+  const prop = a.kind === "prop", start = prop ? a.balance || 0 : 0, max = a.max_loss || 0;
+  const events = [
+    ...mine.filter((t) => t.result !== "Open").map((t) => ({ d: t.closed || t.created.slice(0, 10), at: t.at || 0, v: money(t), trade: true })),
+    ...(a.moves || []).map((m) => ({ d: m.date, at: Infinity, v: m.type === "deposit" ? m.amount : -m.amount })),
+  ].sort((x, y) => x.d.localeCompare(y.d) || (x.at === y.at ? 0 : x.at - y.at));
+  let balance = start, peak = start, blown = false, out = 0, put = 0;
+  const floorAt = (p) => !a.dd || a.dd === "static" ? start - max : Math.min(p - max, a.stopAtStart === 0 ? Infinity : start);
+  events.forEach((e, i) => {
+    balance += e.v;
+    if (!e.trade) e.v < 0 ? (out -= e.v) : (put += e.v);
+    if (prop && max && e.trade && balance <= floorAt(peak)) blown = true;
+    if (a.dd === "intraday" && e.trade) peak = Math.max(peak, balance);
+    // End-of-day trailing moves only once a day is over.
+    if (a.dd === "eod" && e.d < today && events[i + 1]?.d !== e.d) peak = Math.max(peak, balance);
+  });
+  if (a.dd === "eod" || a.dd === "intraday") peak = Math.max(peak, a.peak || 0);
+  const floor = floorAt(peak), room = balance - floor;
+  return { balance, peak, floor, room, out, put, used: blown ? max : Math.max(0, max - room) };
+}
+
+/* Space look: starfield behind everything, and an Orbit card where every trade circles your balance */
+const STARS=[...Array(260)].map((_,i)=>{const r=(n)=>{const v=Math.sin(i*97.13+n*31.7)*43758.5453;return v-Math.floor(v)};return{x:r(1),y:r(2),z:.4+r(3)*1.5,p:r(4)*7,s:.15+r(5)*.5}});
+function orbitCard(a,list){
+  const done=list.filter(t=>t.result!="Open"),mine=done.slice(-28),s=accStatus(a);
+  return`<div class="card hero orbit"><canvas id="orbit" data-t="${esc(JSON.stringify(mine.map(t=>R(t)||0)))}" data-b="${Math.round(s.balance)}" data-c="${esc(a.currency)}"></canvas>
+  <div class="ohud"><small>${a.kind=="prop"?"PROP BALANCE":"BALANCE"}</small><b id="obal">${cash(a.currency,s.balance)}</b><span>${a.kind=="prop"&&a.max_loss?`Room to breach ${cash(a.currency,Math.max(0,s.room))}`:`Today ${cash(a.currency,s.dayPnl)}`}</span></div>
+  <div class="oleg"><i style="background:var(--g)"></i>win <i style="background:var(--r)"></i>loss <i style="background:var(--b)"></i>breakeven · last ${mine.length} trades</div></div>`;
+}
+let orbitRAF=0,orbitState=null;
+function startOrbit(){
+  cancelAnimationFrame(orbitRAF);const cv=$("#orbit");if(!cv)return;
+  const x=cv.getContext("2d"),vals=JSON.parse(cv.dataset.t),light=document.documentElement.classList.contains("light");
+  const dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;x.scale(dpr,dpr);
+  const cx=w/2,cy=h/2,bodies=vals.map((v,i)=>({v,ring:i%3,a:i*2.399,sp:(.0004+.00025*(2-i%3))*(i%2?1:-1),z:3+Math.min(7,Math.abs(v)*2.6)}));
+  const old=orbitState&&orbitState.n,fresh=old!=null&&vals.length>old;orbitState={n:vals.length};let burst=[],t0=performance.now();
+  if(fresh){for(let i=0;i<90;i++){const q=Math.random()*7,v=1+Math.random()*4;burst.push({x:cx,y:cy,vx:Math.cos(q)*v,vy:Math.sin(q)*v,l:1})}}
+  const col=v=>v>0?(light?"#0a8f63":"#22e3a1"):v<0?(light?"#d12f4f":"#ff5c7a"):"#5b8cff";
+  (function f(t){
+    x.clearRect(0,0,w,h);const e=t-t0;
+    for(let k=0;k<3;k++){x.strokeStyle=light?"rgba(41,98,255,.16)":"rgba(91,140,255,.16)";x.beginPath();x.ellipse(cx,cy,Math.min(w*.42,150+k*70)*(w<700?.7:1)*1.4,(110+k*52)*(h>0?h/330:1)*.8,-.12,0,7);x.stroke()}
+    bodies.forEach(b=>{b.a+=b.sp*16;const rx=Math.min(w*.42,150+b.ring*70)*(w<700?.7:1)*1.4,ry=(110+b.ring*52)*(h/330)*.8,X0=Math.cos(b.a)*rx,Y0=Math.sin(b.a)*ry,X=cx+X0*Math.cos(-.12)-Y0*Math.sin(-.12),Y=cy+X0*Math.sin(-.12)+Y0*Math.cos(-.12);
+      const c=col(b.v);x.shadowColor=c;x.shadowBlur=light?6:18;x.fillStyle=c;x.beginPath();x.arc(X,Y,b.z*(.85+.25*Math.sin(e/500+b.a)),0,7);x.fill()});x.shadowBlur=0;
+    burst.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy*=.97;p.l-=.014;x.globalAlpha=Math.max(0,p.l);x.fillStyle="#22e3a1";x.fillRect(p.x,p.y,3,3)});x.globalAlpha=1;burst=burst.filter(p=>p.l>0);
+    if(!calm&&$("#orbit")===cv)orbitRAF=requestAnimationFrame(f)})(performance.now());
+}
+
+function bars3(list){
+  const by={};list.filter(t=>R(t)!=null).forEach(t=>{const k=(t.closed||t.created).slice(0,10);by[k]=(by[k]||0)+R(t)});
+  const ks=Object.keys(by).sort().slice(-10);if(!ks.length)return"";const mx=Math.max(...ks.map(k=>Math.abs(by[k])),1);
+  return`<div class="card"><h3>Daily result, last ${ks.length} trading days</h3><div class="bars3">${ks.map((k,i)=>{const v=by[k],h=Math.max(12,Math.abs(v)/mx*140);
+   return`<div class="col" style="--h:${h}px;--d:${i*.06}s;--c:${v>=0?"var(--g)":"var(--r)"};--c2:${v>=0?"#0d7a57":"#9a2039"}"><b class="f"></b><b class="s"></b><b class="t"></b><u>${v>0?"+":""}${v.toFixed(1)}</u><i>${k.slice(8)}</i></div>`}).join("")}</div></div>`}
+let tiltOn=!matchMedia("(prefers-reduced-motion:reduce)").matches;
+document.addEventListener("pointermove",e=>{if(!tiltOn)return;const c=e.target.closest&&e.target.closest(".card");
+  document.querySelectorAll(".card.tl").forEach(x=>{if(x!==c){x.classList.remove("tl");x.style.transform=""}});
+  if(!c||c.querySelector("input,select,textarea")&&e.target.closest("input,select,textarea"))return;
+  const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,big=r.width>700?.45:1;
+  c.classList.add("tl");c.style.setProperty("--gx",x*100+"%");c.style.setProperty("--gy",y*100+"%");
+  c.style.transform=`perspective(1100px) rotateY(${((x-.5)*9*big).toFixed(2)}deg) rotateX(${((.5-y)*7*big).toFixed(2)}deg) translateZ(8px)`});
+document.addEventListener("pointerleave",()=>document.querySelectorAll(".card.tl").forEach(x=>{x.classList.remove("tl");x.style.transform=""}),true);
+function accStatus(a){
+  const mine=trades.filter(t=>t.account_id==a.id),today=day(new Date()),pnl=sum(mine.map(money)),dayPnl=sum(mine.filter(t=>t.closed==today).map(money)),
+  open=sum(mine.filter(t=>t.result=="Open").map(t=>+t.risk||0)),limits=[["Daily loss",Math.max(0,-dayPnl),a.daily_loss]];
+  const l=ledger(a,mine,money,today);
+  if(a.kind=="prop")limits.push(["Max loss",l.used,a.max_loss]);
+  const rows=limits.filter(x=>x[2]).map(([name,used,limit])=>({name,used,limit,left:name=="Max loss"?Math.max(0,l.room):Math.max(0,limit-used),level:used>=limit?"hit":used>=limit*.8||(open&&used+open>=limit)?"near":"ok"}));
+  return{...l,used:undefined,pnl,dayPnl,open,rows,count:mine.length};
+}
+function limitBanners(){return accounts.filter(a=>current===null||a.id==current).flatMap(a=>{const s=accStatus(a);return s.rows.filter(r=>r.level!="ok").map(r=>`<div class="tilt">${r.level=="hit"?"🛑":"⚠️"} <b>${esc(a.name)}: ${r.level=="hit"?r.name+" limit hit.":"close to the "+r.name.toLowerCase()+" limit."}</b> ${cash(a.currency,r.used)} lost of ${cash(a.currency,r.limit)}${r.level=="near"&&s.open?`, and open trades risk ${cash(a.currency,s.open)} more`:""}.</div>`)}).join("")}
+function accountStrip(a){
+  const s=accStatus(a),c=a.currency,item=(l,v)=>`<div><small class="mute">${l}</small><div class="big" style="font-size:22px">${v}</div></div>`;
+  return`<div class="card"><div class="stat" style="margin:0">${item("Balance",cash(c,s.balance))}${a.kind=="prop"&&a.max_loss?item("Breach level",cash(c,s.floor))+item("Room to breach",cash(c,Math.max(0,s.room))):""}${item("Today",cash(c,s.dayPnl))}${s.rows.filter(r=>!(a.kind=="prop"&&r.name=="Max loss")).map(r=>item(r.name+" left",cash(c,r.left))).join("")}${item("Open risk",cash(c,s.open))}</div></div>`;
+}
+function accountCard(a){
+  const s=accStatus(a),c=a.currency;
+  return`<div class="card acc" style="cursor:pointer" onclick="if(!event.target.closest('button'))enter(${+a.id})"><div class="kv"><div><b style="font-size:18px">${esc(a.name)}</b> <span class="tag">${a.kind=="prop"?"Prop":"Live"}</span></div>${a.active?'<span class="tag Win">● New trades go here</span>':`<button onclick="useAccount(${+a.id})">Use this</button>`}</div>
+  <div style="margin:14px 0"><small class="mute">Balance</small><div class="net ${cls(s.pnl)}" style="font-size:38px">${cash(c,s.balance)}</div>
+  <small class="mute">${a.kind=="prop"?`Started ${cash(c,a.balance)} · ${DD[a.dd||"static"]} · paid out ${cash(c,s.out)} · total ${cash(c,s.pnl)} · today ${cash(c,s.dayPnl)}`:`Deposited ${cash(c,s.put)} · withdrawn ${cash(c,s.out)} · trading ${cash(c,s.pnl)} · today ${cash(c,s.dayPnl)}`} · ${s.count} trades · ${cash(c,s.open)} at risk in open trades</small></div>
+  ${s.rows.map(r=>`<div class="kv"><span>${r.level=="hit"?"🛑":r.level=="near"?"⚠️":"🛡️"} ${r.name}</span><small class="mute">${cash(c,r.used)} / ${cash(c,r.limit)} · ${cash(c,r.left)} left</small></div><div class="meter"><i style="width:${Math.min(100,100*r.used/r.limit)}%;background:var(--${r.level=="ok"?"g":r.level=="near"?"p":"r"});${r.level=="near"?"background:#ffc857":""}"></i></div>`).join("")||'<p class="mute">No loss limit set.</p>'}
+  <div class="row"><button class="on" onclick="enter(${+a.id})">Open account →</button><button onclick="editing=${+a.id};kind='${a.kind=="prop"?"prop":"live"}';render(true)">Edit</button><button onclick="deleteAccount(${+a.id})">Delete</button></div></div>`;
+}
+function accountForm(){
+  const a=accounts.find(x=>x.id==editing)||{},f=(k,l,type="number")=>`<div><label>${l}</label><input id="a_${k}" type="${type}" min="0" step="any" maxlength="40" value="${esc(a[k])}"></div>`;
+  return`<div class="card" id="form"><h3>${editing?"Edit account":"Add an account"}</h3><div class="chips" style="margin:0 0 14px">${[["prop","Prop account"],["live","Live account"]].map(([k,l])=>`<button class="${kind==k?"on":""}" onclick="kind='${k}';render(true)">${l}</button>`).join("")}</div>
+  <div class="fields">${f("name","Name","text")}<div><label>Currency</label><select id="a_currency">${["₹","$"].map(c=>`<option ${a.currency==c?"selected":""}>${c}</option>`).join("")}</select></div>
+  ${kind=="prop"?f("balance","Starting balance")+f("max_loss","Max loss (total)"):""}${kind=="prop"?f("goal","Profit target")+`<div><label>Drawdown type</label><select id="a_dd" onchange="document.querySelectorAll('.trail').forEach(e=>e.hidden=this.value=='static')">${Object.entries(DD).map(([k,l])=>`<option value="${k}" ${a.dd==k?"selected":""}>${l}</option>`).join("")}</select></div>
+  <div class="trail" ${!a.dd||a.dd=="static"?"hidden":""}><label>Trailing stops at starting balance</label><select id="a_stopAtStart"><option value="1">Yes</option><option value="0" ${a.stopAtStart===0?"selected":""}>No</option></select></div>
+  <div class="trail" ${!a.dd||a.dd=="static"?"hidden":""}><label>Highest balance so far (optional)</label><input id="a_peak" type="number" min="0" step="any" value="${esc(a.peak||"")}"></div>`:""}${f("daily_loss","Max loss per day")}${f("risk","Usual risk per trade")}<div><label>Lock TradingView when a limit is hit</label><select id="a_lock"><option value="1">Yes</option><option value="0" ${a.lock===0?"selected":""}>No</option></select></div></div>
+  <div class="row" style="max-width:320px"><button class="on" onclick="saveAccount()">${editing?"Save":"Add account"}</button>${editing?'<button onclick="editing=null;render(true)">Cancel</button>':""}</div></div>`;
+}
+const DD={static:"Static drawdown",eod:"End-of-day trailing",intraday:"Intraday trailing"};
+/* Payouts for prop accounts, deposits and withdrawals for live ones */
+function moneyCard(a){
+  const prop=a.kind=="prop",c=a.currency,list=[...(a.moves||[])].sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);
+  return`<div class="card"><h3>${prop?"Payouts":"Deposits and withdrawals"}</h3>
+  <div class="fields">${prop?"":`<div><label>Type</label><select id="m_type"><option value="deposit">Deposit</option><option value="withdraw">Withdraw</option></select></div>`}
+  <div><label>Amount (${c})</label><input id="m_amount" type="number" min="0" step="any"></div><div><label>Date</label><input id="m_date" type="date" value="${day(new Date())}" max="${day(new Date())}"></div></div>
+  <div class="row" style="max-width:320px"><button class="on" onclick="addMove(${+a.id})">${prop?"Add payout":"Save"}</button></div>
+  ${list.map(m=>`<div class="kv" style="margin-top:8px"><span>${m.type=="deposit"?"⬇ Deposit":m.type=="withdraw"?"⬆ Withdrawal":"💸 Payout"} · ${esc(m.date)}</span><span><b>${m.type=="deposit"?"+":"-"}${cash(c,m.amount)}</b> <button onclick="deleteMove(${+a.id},${+m.id})">✕</button></span></div>`).join("")||`<p class="mute">${prop?"No payouts yet.":"Add your current balance as a first deposit."}</p>`}</div>`;
+}
+async function addMove(id){
+  const a=accounts.find(x=>x.id==id),type=a.kind=="prop"?"payout":$("#m_type").value,amount=+$("#m_amount").value,date=$("#m_date").value;
+  if(!(amount>0)||!date)return toast("Enter the amount and date.");
+  if(type!="deposit"&&amount>accStatus(a).balance)return toast("That is more than the balance.");
+  if(await send("/api/account/move",{account_id:id,type,amount,date})){render(true);toast("Saved ✓")}
+}
+async function deleteMove(account_id,id){if(await send("/api/account/move/delete",{account_id,id}))render(true)}
+async function send(path,body){try{await api(path,body);await load();return true}catch{toast("Couldn't save. Reload this page.");return false}}
+async function saveAccount(){
+  const v=k=>$("#a_"+k)?.value.trim()??"",a={id:editing,kind,name:v("name"),currency:v("currency")};
+  ["balance","max_loss","daily_loss","risk","goal"].forEach(k=>a[k]=Math.max(0,+v(k)||0));a.lock=+v("lock");a.dd=v("dd")||"static";a.stopAtStart=v("stopAtStart")===""?1:+v("stopAtStart");a.peak=+v("peak")||0;
+  if(!a.name)return toast("Give the account a name.");
+  if(!a.daily_loss)return toast("Set the max loss per day.");
+  if(kind=="prop"&&!(a.balance&&a.max_loss))return toast("Set the balance and max loss.");
+  else if(!await send("/api/account",a))return;
+  editing=null;render(true);toast("Account saved ✓");
+}
+async function useAccount(id){if(!await send("/api/account/use",{id}))return;render(true)}
+async function deleteAccount(id){
+  if(!confirm("Delete this account? Its trades stay in Recap."))return;
+  if(!await send("/api/account/delete",{id}))return;
+  editing=null;render(true);
+}
+function tilt(){
+  const today=day(new Date()),n=scoped().filter(t=>t.created.startsWith(today)&&R(t)<0).length;
+  return n>=2?`<div class="tilt">🛑 <b>${n} losses today.</b> Consider stopping here. Chasing losses is how small days turn big.</div>`:"";
+}
+function insights(list){
+  const total=key=>{const g={};list.forEach(t=>{const v=R(t);if(v!=null&&t[key])g[t[key]]=(g[t[key]]||0)+v});return Object.entries(g).sort((a,b)=>a[1]-b[1])};
+  const out=[],bad=total("mistake")[0],sym=total("symbol").at(-1),open=list.filter(t=>t.result=="Open").length;
+  if(sym&&sym[1]>0)out.push(["📈",`Most profit from <b>${esc(sym[0])}</b> (${sign(sym[1])}R)`]);
+  if(bad&&bad[1]<0)out.push(["⚠️",`<b>${esc(bad[0])}</b> has cost you ${Math.abs(bad[1]).toFixed(1)}R`]);
+  if(open)out.push(["⏳",`${open} open trade${open>1?"s":""} to close out`]);
+  return out.map(([i,t])=>`<div class="insight"><i>${i}</i><span>${t}</span></div>`).join("")||'<p class="mute">Insights appear after you close a few trades.</p>';
+}
+function calendar(list){
+  const y=month.getFullYear(),m=month.getMonth(),pad=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
+  let h=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>`<small class="mute">${x}</small>`).join("")+"<span></span>".repeat(pad);
+  for(let i=1;i<=n;i++){const k=day(new Date(y,m,i)),rs=list.filter(t=>t.created.startsWith(k)).map(R).filter(v=>v!=null),v=sum(rs);
+    h+=`<div class="day" onclick="openDay('${k}')" style="${rs.length?`background:${v>0?"#22e3a1":v<0?"#ff5c7a":"#8b93a7"}38`:""}">${i}${rs.length?`<b>${sign(v)}R</b>`:""}</div>`}
+  return`<div class="row" style="align-items:center;margin-bottom:8px"><h3 style="flex:6">${month.toLocaleString("en",{month:"long",year:"numeric"})}</h3><button onclick="turn(-1)">‹</button><button onclick="turn(1)">›</button></div><div class="cal">${h}</div>`;
+}
+function turn(k){month=new Date(month.getFullYear(),month.getMonth()+k,1);render(true)}
+
+function sideCard(list){
+  const g=group(list,t=>t.side);
+  return`<div class="card third"><h3>Long vs Short</h3>${["Long","Short"].map(k=>{const v=g[k];return v?`<div style="margin:14px 0"><div class="kv"><b>${k=="Long"?"▲":"▼"} ${k}</b><span class="mute">${v.n} trades · <b class="${cls(v.r)}">${sign(v.r)}R</b></span></div><div class="meter" style="margin-top:8px"><i style="width:${100*v.w/v.n}%;background:var(--g)"></i></div><small class="mute">${Math.round(100*v.w/v.n)}% win</small></div>`:`<div class="kv" style="margin:14px 0"><b>${k}</b><span class="mute">no closed trades</span></div>`}).join("")}</div>`;
+}
+function extremes(list){
+  const c=list.filter(t=>R(t)!=null).sort((a,b)=>R(b)-R(a)),row=t=>`<div class="kv" style="margin:8px 0"><span>${esc(t.symbol)} <span class="tag ${esc(t.side)}">${esc(t.side)}</span> <small class="mute">${esc(t.created.slice(5,10))}</small></span><b class="${cls(R(t))}">${sign(R(t))}R</b></div>`;
+  if(!c.length)return`<div class="card third"><h3>Best and worst trades</h3><p class="mute">Close some trades to see this.</p></div>`;
+  return`<div class="card third"><h3>Best and worst trades</h3>${c.slice(0,3).map(row).join("")}<div style="border-top:1px solid var(--line);margin:10px 0"></div>${c.slice(-3).reverse().map(row).join("")}</div>`;
+}
+function monthItems(list){
+  const m={};list.forEach(t=>{const v=R(t);if(v==null)return;const k=t.created.slice(0,7);m[k]??={r:0,n:0,w:0};m[k].r+=v;m[k].n++;m[k].w+=v>0});
+  return Object.keys(m).sort().slice(-8).map(k=>[new Date(k+"-15T12:00").toLocaleDateString("en",{month:"short"}),m[k].r,m[k].r<0?"var(--r)":"var(--g)",Math.round(100*m[k].w/m[k].n)]);
+}
+function avgCard(s){
+  const w=s.done.map(R).filter(v=>v>0),l=s.done.map(R).filter(v=>v<0),aw=w.length?sum(w)/w.length:0,al=l.length?Math.abs(sum(l)/l.length):0,mx=Math.max(aw,al,1);
+  return`<div class="card half"><h3>Average win vs average loss</h3>
+  <div class="bar"><span>Avg win</span><span><i style="width:${aw/mx*100}%;background:var(--g)"></i></span><span class="pos">+${aw.toFixed(2)}R</span></div>
+  <div class="bar"><span>Avg loss</span><span><i style="width:${al/mx*100}%;background:var(--r)"></i></span><span class="neg">-${al.toFixed(2)}R</span></div>
+  <p class="mute" style="margin-top:14px">${w.length} wins and ${l.length} losses. Win rate ${Math.round(s.win)}%. Per trade ${sign(s.exp)}R.</p></div>`;
+}
+function bars(title,list,key,i){
+  const g={},wn={};list.forEach(t=>{const v=R(t),k=key(t);if(v!=null&&k){g[k]=(g[k]||0)+v;wn[k]??={n:0,w:0};wn[k].n++;wn[k].w+=v>0}});
+  const e=Object.entries(g).sort((a,b)=>b[1]-a[1]),max=Math.max(...e.map(x=>Math.abs(x[1])),1);
+  return`<div class="card half" style="animation-delay:${i*.08}s"><h3>${title}</h3>${e.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><span><i style="width:${Math.abs(v)/max*100}%;background:var(--${v<0?"r":"g"})"></i></span><span class="${cls(v)}">${sign(v)}R <small class="mute" style="display:block;text-align:right">${Math.round(100*wn[k].w/wn[k].n)}% win</small></span></div>`).join("")||'<p class="mute">Close some trades to see this.</p>'}</div>`;
+}
+function tradeCards(list){
+  return list.map((t,i)=>{const v=R(t),c=v>0?"var(--g)":v<0?"var(--r)":"var(--b)",rr=t.rr||1,e=100/(1+rr),x=v==null?e:Math.max(0,Math.min(100,(v+1)/(1+rr)*100));
+  return`<div class="card tc" style="--c:${c};--e:${e}%;--x:${x}%;animation-delay:${Math.min(i,12)*.05}s" onclick="openTrade(${+t.id})">
+    <div class="top"><b style="font-size:17px">${esc(t.symbol)}</b><span class="tag ${esc(t.side)}">${t.side=="Long"?"▲":"▼"} ${esc(t.side)}</span></div>
+    <div class="kv" style="margin-top:8px"><span class="r">${v==null?"OPEN":sign(v)+"R"}</span><span class="mute">${esc(t.created.slice(11))}</span></div>
+    <div class="ladder"><b></b>${v==null?"":"<i></i>"}</div>
+    <div class="kv mute" style="font-size:12px"><span>SL ${esc(t.stop)}</span><span>Entry ${esc(t.entry)}</span><span>TP ${esc(t.target)}</span></div>
+    <div class="kv mute" style="font-size:12px;margin-top:10px"><span>${esc(t.created)}</span><span style="color:#ffc857">${"★".repeat(+t.rating||0)}</span></div></div>`}).join("")||'<div class="card"><p class="mute">No trades match.</p></div>';
+}
+const HUES=["#5b8cff","#22e3a1","#a46bff","#ffc857","#ff5c7a","#38d5ff","#ff8a4c"];
+function group(list,key){const g={};list.forEach(t=>{const v=R(t),k=key(t);if(v!=null&&k){g[k]??={n:0,w:0,r:0};g[k].n++;g[k].w+=v>0;g[k].r+=v}});return g}
+function donut(title,g){
+  const e=Object.entries(g).sort((a,b)=>b[1].n-a[1].n),all=sum(e.map(x=>x[1].n))||1;let at=0;
+  return`<div class="card third"><h3>${title}</h3><svg viewBox="0 0 42 42" style="max-width:170px;margin:0 auto 12px;transform:rotate(-90deg)">${e.map(([k,v],i)=>{const share=v.n/all*100,c=`<circle class="draw" cx="21" cy="21" r="15.9" fill="none" stroke="${HUES[i%7]}" stroke-width="5" pathLength="100" style="stroke-dasharray:${share-1} 100;stroke-dashoffset:${-at};animation:rise 1s ${i*.12}s backwards"><title>${esc(k)}: ${v.n} trades</title></circle>`;at+=share;return c}).join("")}</svg>
+  ${e.map(([k,v],i)=>`<div class="legend"><span><i style="background:${HUES[i%7]}"></i>${esc(k)}</span><span class="mute">${Math.round(100*v.w/v.n)}% win · <b class="${cls(v.r)}">${sign(v.r)}R</b></span></div>`).join("")||'<p class="mute">No data yet.</p>'}</div>`;
+}
+function columns(title,sub,items){
+  const max=Math.max(...items.map(x=>Math.abs(x[1])),1);
+  return`<div class="card half"><h3>${title}</h3><div class="cols">${items.map(([k,v,color],i)=>`<div title="${esc(k)}: ${v}"><span>${v?+v.toFixed(1):""}</span><i style="height:${Math.abs(v)/max*78}%;background:${color};animation-delay:${i*.06}s"></i>${esc(k)}${items[i][3]!=null?`<em style="display:block;font-style:normal;font-size:10px;color:var(--mute)">${items[i][3]}%</em>`:""}</div>`).join("")}</div><small class="mute">${sub}</small></div>`;
+}
+function radar(s){
+  const clamp=v=>Math.max(0,Math.min(100,v)),rated=s.done.filter(t=>t.rating),
+  m=[["Win rate",s.win],["Profit factor",clamp(s.pf/3*100)],["Discipline",s.clean],["Plan following",rated.length?sum(rated.map(t=>t.rating))/rated.length*20:0],["Drawdown control",s.done.length?clamp(100-s.dd*10):0]],
+  pt=(i,r)=>{const a=i/m.length*2*Math.PI-Math.PI/2;return[170+Math.cos(a)*r,130+Math.sin(a)*r]},poly=r=>m.map((x,i)=>pt(i,r(x)).join()).join(" ");
+  return`<div class="card half"><h3>Trader skill map · score ${Math.round(sum(m.map(x=>x[1]))/m.length)}/100 · <span style="color:var(--g)">${Math.round(s.win)}% win rate</span></h3><svg viewBox="0 0 340 260" style="max-height:260px">${[25,50,75,100].map(r=>`<polygon points="${poly(()=>r)}" fill="none" stroke="var(--line)"/>`).join("")}
+  <polygon points="${poly(x=>x[1])}" fill="#5b8cff44" stroke="#5b8cff" stroke-width="2" style="transform-origin:170px 130px;animation:rise 1s .2s backwards"/>
+  ${m.map(([k,v],i)=>{const[x,y]=pt(i,118);return`<text x="${x}" y="${y}" fill="#8b93a7" font-size="10" text-anchor="middle">${k} ${Math.round(v)}</text>`}).join("")}</svg></div>`;
+}
+/* Longest run of trades that pass a test */
+function longest(list,ok){let run=0,best=0;list.forEach(t=>{run=ok(t)?run+1:0;best=Math.max(best,run)});return best}
+function mastery(all){
+  const s=stats(all),done=s.done,n=done.length,losses=done.filter(t=>R(t)<0),
+  risks=done.map(t=>+t.risk).filter(v=>v>0).sort((a,b)=>a-b),mid=risks[Math.floor(risks.length/2)],
+  steady=t=>t.risk>0&&Math.abs(t.risk-mid)<=mid*.25,held=t=>R(t)>=-1.05,
+  weeks={};done.forEach(t=>{const d=new Date(t.created.slice(0,10)+"T12:00");d.setDate(d.getDate()-(d.getDay()+6)%7);weeks[day(d)]=(weeks[day(d)]||0)+R(t)});
+  const m={n,exp:s.exp,pf:Math.min(s.pf,99),clean:s.clean,dd:s.dd,total:s.total,bestW:s.bestW,
+    control:losses.length?100*losses.filter(held).length/losses.length:n?100:0,
+    steady:n?100*done.filter(steady).length/n:0,recent:sum(done.slice(-100).map(R)),
+    journaled:all.length,noted:all.filter(t=>t.notes).length,big:done.filter(t=>R(t)>=2).length,
+    cleanRun:longest(done,t=>!t.mistake),heldRun:longest(losses,held),steadyRun:longest(done,steady),
+    greenWeeks:Object.values(weeks).filter(v=>v>0).length};
+  let L=0;while(L<100&&needs(L+1).every(([,key,goal,,low])=>low?m[key]<=goal:m[key]>=goal))L++;
+  m.level=L;return m;
+}
+/* Standards for a level. They all rise together, so profit alone is not enough. */
+function needs(L){const f=L/100;return[
+  ["Closed trades","n",Math.max(1,Math.round(1000*f**1.5)),""],
+  ["Profit per trade","exp",.4*f,"R"],["Profit factor","pf",1+f,""],
+  ["Discipline","clean",50+45*f,"%"],["Losses kept to 1R","control",60+38*f,"%"],
+  ["Steady risk size","steady",40+50*f,"%"],["Max drawdown","dd",30-18*f,"R",true],
+  ["Last 100 trades","recent",30*f,"R"]]}
+function badges(m){
+  const out=[["📓","First entry","Journal 1 trade",m.journaled,1],["✍️","Reflector","Notes on 10 trades",m.noted,10],["🧘","Ice calm","5 in a row, no mistake",m.cleanRun,5],
+    ["🔥","On fire","Win 5 in a row",m.bestW,5],["🎯","Sniper","5 wins of 2R or more",m.big,5],["💯","Century","Journal 100 trades",m.journaled,100]];
+  const set=(icon,title,text,have,goals)=>goals.forEach((g,i)=>out.push([icon,title+" "+["I","II","III","IV","V"][i],text.replace("#",g),have,g]));
+  set("📚","Historian","Journal # trades",m.journaled,[10,25,50,250,500]);
+  set("📝","Student","Notes on # trades",m.noted,[25,50,100,250,500]);
+  set("🛡️","Rule keeper","# in a row, no mistake",m.cleanRun,[10,20,35,50,100]);
+  set("✂️","Loss cutter","# losses in a row within 1R",m.heldRun,[5,10,20,40,75]);
+  set("⚖️","Steady hand","# in a row at steady risk",m.steadyRun,[10,25,50,100,200]);
+  set("💰","Profit builder","Net +#R overall",m.total,[10,25,50,100,250]);
+  set("📊","Edge","Profit factor #, 30+ closed",m.n>=30?m.pf:0,[1.2,1.5,2,2.5,3]);
+  set("🧠","Discipline","#% clean, 50+ closed",m.n>=50?m.clean:0,[60,70,80,90,95]);
+  set("🏹","Big winner","# wins of 2R or more",m.big,[10,25,50,100,200]);
+  set("📅","Green weeks","# profitable weeks",m.greenWeeks,[2,4,8,16,30]);
+  return out;
+}
+const pages={
+  Dashboard(list){const s=stats(list),ghost=whatIf?cleanCurve(s.done):null,n=(v,suf)=>`<b data-n="${v}" data-s="${suf}">0</b>`;return`${limitBanners()}${tilt()}${accounts.filter(a=>a.id==current).map(a=>orbitCard(a,list)+bars3(list)+challenge(a)+accountStrip(a)+moneyCard(a)).join("")}
+    <div class="card hero"><button class="whatif ${whatIf?"on":""}" onclick="whatIf=!whatIf;render(true)">✨ What if I made no mistakes?</button><h3>Net result</h3><div class="net ${cls(s.total)}" data-n="${s.total.toFixed(2)}" data-s="R">0</div>
+      <div class="stat"><div>${n(Math.round(s.win),"%")}<span>Win rate</span></div><div>${n(s.pf===Infinity?"∞":s.pf.toFixed(2),"")}<span>Profit factor</span></div>
+      <div>${n(s.exp.toFixed(2),"R")}<span>Per trade</span></div><div>${n(s.dd.toFixed(1),"R")}<span>Max drawdown</span></div>
+      <div>${n(Math.round(s.clean),"%")}<span>Discipline</span></div></div>${chart(s.curve,ghost)}${ghost?`<p style="color:#ffc857;margin-top:10px">Dashed line: ${sign(ghost.at(-1))}R if you had skipped tagged mistakes (${sign(ghost.at(-1)-s.total)}R difference)</p>`:""}</div>
+    ${streakCards(s)}
+    <div class="card half">${calendar(list)}</div>
+    <div class="card half" style="animation-delay:.1s"><h3>Insights</h3>${insights(list)}</div>`},
+  Trades(list){const q=filter.toLowerCase(),f=list.filter(t=>(chip=="All"||t.result==chip||t.side==chip)&&[t.symbol,t.side,t.result,t.notes,t.mistake].join(" ").toLowerCase().includes(q)),s=stats(f);
+    return`<div class="card"><input id="q" placeholder="🔍 Search symbol, note…" value="${esc(filter)}" style="width:100%"><div class="chips">${["All","Win","Loss","Breakeven","Open","Long","Short"].map(c=>`<button class="${c==chip?"on":""}" onclick="chip='${c}';render()">${c}</button>`).join("")}<span style="flex:1"></span><span class="mute">${f.length} trades · <b class="${cls(s.total)}">${sign(s.total)}R</b> · <b style="color:var(--g)">${Math.round(s.win)}% win</b> <small>(${s.done.filter(t=>R(t)>0).length}W ${s.done.filter(t=>R(t)<0).length}L)</small></span></div></div><div class="deck">${tradeCards(f)}</div>`},
+  Accounts(){const loose=trades.filter(t=>!accounts.some(a=>a.id==t.account_id)).length;
+    return limitBanners()+accounts.map(accountCard).join("")+(loose?`<div class="card acc" style="cursor:pointer" onclick="enter(0)"><b style="font-size:18px">Trades with no account</b><p class="mute" style="margin:10px 0">${loose} trades. Open them to view, or assign each to an account.</p><button>Open →</button></div>`:"")+accountForm()},
+  Analytics(list){const s=stats(list),vals=s.done.map(R);
+    const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],byDay=group(list,t=>new Date(t.created.slice(0,10)+"T12:00").toLocaleDateString("en",{weekday:"short"}));
+    const buckets=[["≤-1R",v=>v<=-1,"var(--r)"],["-1–0",v=>v>-1&&v<0,"#ff8a9e"],["0",v=>v==0,"#8b93a7"],["0–1",v=>v>0&&v<1,"#7df0c8"],["1–2",v=>v>=1&&v<2,"#3fe8b0"],["2–3",v=>v>=2&&v<3,"var(--g)"],["3R+",v=>v>=3,"#ffc857"]];
+    return radar(s)+columns("Result by weekday","Total R on each day, with win rate under each",days.map(d=>[d,byDay[d]?.r||0,(byDay[d]?.r||0)<0?"var(--r)":"var(--g)",byDay[d]?Math.round(100*byDay[d].w/byDay[d].n):null]))
+      +donut("Symbols",group(list,t=>t.symbol))+sideCard(list)+extremes(list)
+      +columns("Result by month","Total R each month, win rate under each",monthItems(list))+avgCard(s)},
+  Achievements(){const m=mastery(scoped()),L=m.level,next=Math.min(L+1,100),
+    name=["Rookie","Apprentice","Planner","Disciplined","Consistent","Skilled","Risk manager","Expert","Elite","Master","Legend"][Math.floor(L/10)];
+    const reqs=needs(next).map(([label,key,goal,unit,low])=>{const have=m[key],ok=low?have<=goal:have>=goal,pct=ok?100:low?100*goal/have:100*Math.max(0,have)/goal;
+      return`<div class="bar" style="grid-template-columns:150px 1fr 130px"><span>${ok?"✅":"🔒"} ${label}</span><span><i style="width:${pct}%;background:var(--${ok?"g":"b"})"></i></span><small class="mute">${+have.toFixed(1)}${unit} / ${low?"max ":""}${+goal.toFixed(1)}${unit}</small></div>`}).join("");
+    const all=badges(m),got=all.filter(b=>b[3]>=b[4]).length;
+    return`<div class="card"><h3>Level ${L} of 100</h3><div class="big">${name}</div><div class="xp"><i style="width:${L}%"></i></div>
+      <p style="margin:16px 0 4px">${L<100?"To reach level "+next+", meet all of these:":"Every level 100 standard is met."}</p>${L<100?reqs:""}
+      <small class="mute">Levels come from your whole journal and can drop if your trading slips. Enter exit price and money risked for an accurate level.</small></div>
+    <div class="card"><h3>Badges · ${got} of ${all.length} unlocked</h3><div class="badges">${all.map(([i,n,d,have,need])=>`<div class="badge ${have>=need?"got":""}"><b>${i}</b>${n}<small>${d}</small><small>${+Math.max(0,Math.min(have,need)).toFixed(1)}/${need}</small></div>`).join("")}</div></div>`}
+};
+function render(still){
+  const list=view();document.body.classList.toggle("still",!!still);
+  if(current&&!accounts.some(a=>a.id==current)){current=null;page="Accounts"}
+  const name=current===0?"No account":accounts.find(a=>a.id==current)?.name;
+  $("#nav").innerHTML=current===null?'<button class="on" onclick="home()">Accounts</button>':`<button onclick="home()">← All accounts</button><b style="padding:12px 14px 4px">${esc(name)}</b>`+Object.keys(pages).filter(p=>p!="Accounts").map(p=>`<button class="${p==page?"on":""}" onclick="go('${p}')">${p}</button>`).join("");
+  $("#range").style.display=$("#csv").style.display=current===null?"none":"";
+  $("#main").innerHTML=`<div class="grid">${pages[page](list)}</div>`;
+  document.querySelectorAll("[data-n]").forEach(el=>{const n=+el.dataset.n,s=el.dataset.s;if(!isFinite(n)){el.textContent=el.dataset.n;return}
+    const dec=el.dataset.n.includes(".")?2:0,t0=performance.now(),step=t=>{const p=still?1:Math.max(0,Math.min(1,(t-t0)/1100));el.textContent=(n*(1-(1-p)**3)).toFixed(dec)+s;p<1&&requestAnimationFrame(step)};step(t0)});
+  document.querySelectorAll(".ring").forEach(el=>{el.style.background=`conic-gradient(${el.dataset.c} calc(var(--v)*1%),#ffffff14 0)`;if(still)el.style.transition="none";else el.getBoundingClientRect();el.style.setProperty("--v",el.dataset.v)});
+  if($("#card"))drawCard($("#card"),weekData(view()));
+  startOrbit();
+  if($("#q"))$("#q").oninput=e=>{filter=e.target.value;render(true);const q=$("#q");q.focus();q.setSelectionRange(q.value.length,q.value.length)};
+}
+function go(p){page=p;render()}
+async function openTrade(id){
+  dayShown=null;
+  const t=trades.find(t=>t.id==id);openId=id;
+  const opt=(k,a)=>`<select id="e_${k}">${a.map(o=>`<option value="${o}" ${o==(t[k]||"")?"selected":""}>${o||"—"}</option>`).join("")}</select>`;
+  $("#drawer").innerHTML=`<div class="row"><h2 style="flex:5">${esc(t.symbol)} <span class="tag ${esc(t.side)}">${esc(t.side)}</span></h2><button onclick="closeDrawer()">✕</button></div>
+  <p class="mute">${esc(t.created)} · Entry ${esc(t.entry)} · Stop ${esc(t.stop)} · Target ${esc(t.target)} · R:R ${esc(t.rr)}</p><div id="shot"></div>
+  <label>Result</label>${opt("result",["Open","Win","Loss","Breakeven"])}
+  <div class="row"><div><label>Exit price</label><input type="number" step="any" id="e_exit" value="${esc(t.exit)}"></div><div><label>Money risked</label><input type="number" step="any" id="e_risk" value="${esc(t.risk)}"></div></div>
+  <label>Account</label><select id="e_account_id"><option value="">No account</option>${accounts.map(a=>`<option value="${+a.id}" ${a.id==t.account_id?"selected":""}>${esc(a.name)}</option>`).join("")}</select>
+  <div class="row"><div><label>Mistake</label>${opt("mistake",["","Early exit","FOMO entry","Moved stop","No stop","Oversized","Revenge trade"])}</div><div><label>Emotion</label>${opt("emotion",["","Calm","Confident","Anxious","Greedy","Fearful"])}</div></div>
+  <label>How well did you follow your plan?</label><div class="stars" id="stars">${[1,2,3,4,5].map(i=>`<span class="${i<=t.rating?"lit":""}" data-i="${i}">★</span>`).join("")}</div>
+  <label>Notes and lessons</label><textarea id="e_notes" rows="4">${esc(t.notes)}</textarea>
+  <div class="row" style="margin-top:14px"><button class="on" onclick="save()">Save</button><button onclick="remove()">Delete</button></div>`;
+  let rating=t.rating;$("#stars").onclick=e=>{rating=+e.target.dataset.i||rating;$("#stars").dataset.v=rating;[...$("#stars").children].forEach((s,i)=>s.classList.toggle("lit",i<rating))};
+  $("#drawer").classList.add("open");
+  if(shotUrl)URL.revokeObjectURL(shotUrl);shotUrl="";
+  try{shotUrl=URL.createObjectURL(await(await api("/api/shot?id="+id)).blob());if(openId==id)$("#shot").innerHTML=`<img src="${shotUrl}" alt="Chart screenshot">`}catch{}
+}
+let dayUrls=[], dayShown=null;
+async function openDay(k){
+  const list=view().filter(t=>t.created.startsWith(k)),net=sum(list.map(R).filter(v=>v!=null)),cur=accounts.find(a=>a.id==current);
+  openId=null;dayShown=k;dayUrls.forEach(URL.revokeObjectURL);dayUrls=[];
+  const won=list.filter(t=>R(t)>0).length,lost=list.filter(t=>R(t)<0).length,pnl=sum(list.map(money));
+  $("#drawer").innerHTML=`<div class="row"><h2 style="flex:5">${new Date(k+"T12:00").toLocaleDateString("en",{weekday:"long",day:"numeric",month:"long"})}</h2><button onclick="closeDrawer()">✕</button></div>
+  ${list.length?`<p class="mute">${list.length} trade${list.length>1?"s":""} · ${won} won · ${lost} lost · <b class="${cls(net)}">${sign(net)}R</b>${cur?` · <b class="${cls(pnl)}">${cash(cur.currency,pnl)}</b>`:""}</p>`:'<p class="mute" style="margin-top:12px">No trades journaled on this day.</p>'}
+  ${list.map((t,i)=>{const v=R(t);return`<div class="dt" style="animation-delay:${i*.07}s"><div class="kv"><b>${esc(t.symbol)} <span class="tag ${esc(t.side)}">${esc(t.side)}</span></b><b class="${cls(v)}">${v==null?"OPEN":sign(v)+"R"}</b></div>
+    <p class="mute" style="margin:6px 0">${esc(t.created.slice(11))} · Entry ${esc(t.entry)} · SL ${esc(t.stop)} · TP ${esc(t.target)}${t.mistake?" · ⚠️ "+esc(t.mistake):""}</p>
+    ${t.notes?`<p style="white-space:pre-wrap">${esc(t.notes)}</p>`:""}<div id="ds${+t.id}"></div>
+    <button style="margin-top:8px" onclick="openTrade(${+t.id})">Edit trade</button></div>`}).join("")}`;
+  $("#drawer").classList.add("open");$("#drawer").scrollTop=0;
+  for(const t of list)try{const u=URL.createObjectURL(await(await api("/api/shot?id="+t.id)).blob());
+    const box=$("#ds"+t.id);if(dayShown!==k||!box){URL.revokeObjectURL(u);return}dayUrls.push(u);
+    box.innerHTML=`<img src="${u}" alt="Chart screenshot of ${esc(t.symbol)}">`;box.firstChild.onclick=()=>window.open(u)}catch{}
+}
+function closeDrawer(){openId=null;dayShown=null;$("#drawer").classList.remove("open")}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
+function party(){for(let i=0;i<90;i++){const b=document.createElement("i");b.className="bit";b.style.cssText=`left:50%;top:55%;background:hsl(${Math.random()*360} 90% 60%)`;document.body.append(b);
+  const x=(Math.random()-.5)*innerWidth,y=-Math.random()*innerHeight*.6;b.animate([{transform:"none"},{transform:`translate(${x}px,${y}px) rotate(400deg)`,offset:.45},{transform:`translate(${x*1.2}px,${innerHeight*.6}px) rotate(900deg)`,opacity:0}],{duration:1800,easing:"ease-out"}).onfinish=()=>b.remove()}}
+async function save(){
+  const t=trades.find(t=>t.id==openId),was=t.result,f={};
+  ["result","exit","risk","account_id","mistake","emotion","notes"].forEach(k=>f[k]=$("#e_"+k).value);
+  ["exit","risk","account_id"].forEach(k=>f[k]=f[k]===""?null:+f[k]);
+  f.rating=+$("#stars").dataset.v||t.rating;
+  if(f.exit!=null){const v=R({...t,exit:f.exit});if(v!=null)f.result=v>0?"Win":v<0?"Loss":"Breakeven"}
+  f.closed=f.result=="Open"?null:t.closed||day(new Date());
+  try{await api("/api/update",{id:t.id,fields:f})}catch{return toast("Couldn't save. Reload this page.")}
+  Object.assign(t,f);closeDrawer();render(true);
+  if(f.result=="Win"&&was!="Win"){party();toast("🎉 Winner logged")}else toast("Saved ✓");
+}
+async function remove(){
+  if(!confirm("Delete this trade and its screenshot?"))return;
+  try{await api("/api/delete",{id:openId})}catch{return toast("Couldn't delete.")}
+  trades=trades.filter(t=>t.id!=openId);closeDrawer();render(true);toast("Deleted");
+}
+async function load(){
+  try{const data=await(await api("/api/trades")).json(),acc=await(await api("/api/accounts")).json(),j=JSON.stringify([data,acc]);$("#mode").textContent="live";
+    if(j!=last){const more=last&&data.length>trades.length,first=!last;last=j;trades=data;accounts=acc;if(!document.activeElement?.closest("#form"))render(!first);if(more)toast("⚡ New trade journaled")}
+  }catch{$("#mode").textContent="disconnected: reload this page"}
+}
+$("#range").onchange=()=>setTimeout(()=>render(),0);
+$("#csv").onclick=()=>{const k=["created","symbol","side","entry","stop","target","rr","result","exit","risk","mistake","emotion","rating","notes"],
+  cell=v=>{let s=String(v??"");if(typeof v=="string"&&/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},
+  a=document.createElement("a");a.href=URL.createObjectURL(new Blob([[k,...view().map(t=>k.map(x=>t[x]))].map(r=>r.map(cell).join()).join("\n")],{type:"text/csv"}));a.download="trades.csv";a.click()};
+addEventListener("keydown",e=>e.key=="Escape"&&closeDrawer());
+const wall=$("#wall"),ink=wall.getContext("2d"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let W,H;
+function size(){W=wall.width=innerWidth;H=wall.height=innerHeight}
+function paint(ms){
+  const light=document.documentElement.classList.contains("light"),t=calm?0:ms/1000;
+  const bg=ink.createRadialGradient(W*.3,H*.15,0,W*.5,H*.5,Math.max(W,H)*.8);
+  bg.addColorStop(0,light?"#ffffff":"#121a38");bg.addColorStop(1,light?"#e9edf7":"#03040a");ink.fillStyle=bg;ink.fillRect(0,0,W,H);
+  if(!light){[[.2,.3,"91,140,255"],[.8,.7,"164,107,255"],[.6,.1,"34,227,161"]].forEach(([px,py,c],i)=>{const X=W*px+Math.sin(t/9+i*2)*90,Y=H*py+Math.cos(t/11+i)*60,g=ink.createRadialGradient(X,Y,0,X,Y,Math.max(W,H)*.32);g.addColorStop(0,`rgba(${c},.13)`);g.addColorStop(1,`rgba(${c},0)`);ink.fillStyle=g;ink.fillRect(0,0,W,H)})}
+  STARS.forEach(s=>{ink.globalAlpha=light?.14:.25+.55*Math.abs(Math.sin(t*s.s+s.p));ink.fillStyle=light?"#2962ff":"#fff";ink.fillRect(((s.x*W-t*s.z*2)%W+W)%W,s.y*H,s.z,s.z)});
+  ink.globalAlpha=1;
+}
+let lastPaint=0;function loop(ms){if(ms-lastPaint>33){paint(ms);lastPaint=ms}if(!calm)requestAnimationFrame(loop)}
+addEventListener("resize",()=>{size();paint(performance.now())});size();paint(0);requestAnimationFrame(loop);
+/* Prop challenge: distance to the profit target and to each loss limit */
+function challenge(a){
+  if(a.kind!="prop")return"";
+  if(!a.goal)return'<div class="card"><h3>Prop challenge</h3><p class="mute">Add a profit target: go to All accounts, then Edit.</p></div>';
+  const s=accStatus(a),c=a.currency,pct=Math.max(0,Math.min(100,100*s.pnl/a.goal)),blown=s.rows.some(r=>r.name=="Max loss"&&r.level=="hit"),
+  state=blown?"FAILED":s.pnl>=a.goal?"PASSED 🏆":"IN PROGRESS",days=new Set(trades.filter(t=>t.account_id==a.id).map(t=>t.created.slice(0,10))).size;
+  return`<div class="card"><div class="kv"><h3 style="margin:0">Prop challenge</h3><span class="tag ${blown?"Loss":"Win"}">${state}</span></div>
+  <div class="kv" style="margin-top:12px"><b style="font-size:26px">${cash(c,s.pnl)}</b><span class="mute">target ${cash(c,a.goal)} · ${cash(c,Math.max(0,a.goal-s.pnl))} to go · ${days} trading days</span></div>
+  <div class="chbar"><i style="width:${pct}%"></i><em style="left:25%"></em><em style="left:50%"></em><em style="left:75%"></em></div>
+  ${s.rows.map(r=>`<div class="kv"><span>${r.name} buffer</span><small class="mute">${cash(c,r.left)} left</small></div><div class="meter"><i style="width:${Math.max(0,Math.min(100,100*r.left/r.limit))}%;background:${r.level=="ok"?"var(--g)":r.level=="near"?"#ffc857":"var(--r)"}"></i></div>`).join("")}</div>`;
+}
+/* Sessions by New York time: Asia 6pm-2am, London 2am-8am, New York 8am-6pm */
+const SESSIONS=[["Asia","🌏","6 pm to 2 am"],["London","🏛️","2 am to 8 am"],["New York","🗽","8 am to 6 pm"]];
+function session(t){
+  if(!t.at)return null;
+  const h=+new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"2-digit",hourCycle:"h23"}).format(t.at);
+  return h>=18||h<2?"Asia":h<8?"London":"New York";
+}
+function sessionRows(list){return SESSIONS.map(([name,icon,hours])=>{const rs=list.filter(t=>session(t)==name).map(R).filter(v=>v!=null);
+  return{name,icon,hours,n:rs.length,r:sum(rs),win:rs.length?100*rs.filter(v=>v>0).length/rs.length:0}})}
+const sessShots=new Map();
+function sessTrade(t,i){const v=R(t);return`<div class="dt" style="animation-delay:${Math.min(i,8)*.05}s"><div class="kv"><b>${esc(t.symbol)} <span class="tag ${esc(t.side)}">${esc(t.side)}</span> <small class="mute">${esc(t.created)}</small></b><b class="${cls(v)}">${v==null?"OPEN":sign(v)+"R"}</b></div>
+  <p class="mute" style="margin:6px 0">Entry ${esc(t.entry)} · SL ${esc(t.stop)} · TP ${esc(t.target)} · R:R ${esc(t.rr)}${t.exit?" · Exit "+esc(t.exit):""}${t.risk?" · Risk "+esc(t.risk):""}${t.mistake?" · ⚠️ "+esc(t.mistake):""}${t.emotion?" · "+esc(t.emotion):""}${+t.rating?" · "+"★".repeat(+t.rating):""}</p>
+  ${t.notes?`<p style="white-space:pre-wrap;margin:6px 0">${esc(t.notes)}</p>`:""}<div class="sshot" data-id="${+t.id}"></div><button style="margin-top:8px" onclick="openTrade(${+t.id})">Edit trade</button></div>`}
+async function loadSessShots(){
+  for(const box of document.querySelectorAll(".sshot")){const id=+box.dataset.id;if(box.firstChild)continue;
+    try{let u=sessShots.get(id);if(!u){u=URL.createObjectURL(await(await api("/api/shot?id="+id)).blob());sessShots.set(id,u)}
+      if(!document.body.contains(box))continue;box.innerHTML=`<img src="${u}" alt="Chart screenshot" style="width:100%;border-radius:12px;margin-top:6px;cursor:zoom-in">`;box.firstChild.onclick=()=>window.open(u)}catch{}}}
+function openSession(name){
+  const list=view(),s=sessionRows(list).find(x=>x.name==name),mine=list.filter(t=>session(t)==name).sort((a,b)=>b.created.localeCompare(a.created));
+  openId=null;dayShown=null;
+  $("#drawer").innerHTML=`<div class="row"><h2 style="flex:5">${s.icon} ${s.name}</h2><button onclick="closeDrawer()">✕</button></div>
+  <p class="mute">${s.hours}, New York time</p><p style="margin:8px 0"><b class="${cls(s.r)}">${sign(s.r)}R</b> · ${s.n} trade${s.n==1?"":"s"} · ${Math.round(s.win)}% win</p>
+  ${mine.map(sessTrade).join("")||'<p class="mute" style="margin-top:12px">No trades in this session yet.</p>'}`;
+  $("#drawer").classList.add("open");$("#drawer").scrollTop=0;loadSessShots();
+}
+pages.Sessions=list=>{const rows=sessionRows(list),used=rows.filter(s=>s.n),best=used.length?used.reduce((a,b)=>b.r>a.r?b:a):null,none=list.filter(t=>!t.at).length;
+  return rows.map(s=>`<div class="card sess ${best&&best.name==s.name&&s.r>0?"lit":""}" style="cursor:pointer" tabindex="0" onclick="openSession('${s.name}')" onkeydown="if(event.key=='Enter')openSession('${s.name}')"><h3>${s.icon} ${s.name}</h3><div class="big ${cls(s.r)}">${sign(s.r)}R</div>
+  <p class="mute">${s.n} trade${s.n==1?"":"s"} · ${Math.round(s.win)}% win · ${s.n?sign(s.r/s.n):"0.00"}R each</p><div class="meter"><i style="width:${s.win}%;background:var(--g)"></i></div><small class="mute">${s.hours}, New York time · click to see trades</small></div>`).join("")
+  +`<div class="card"><p>${best?best.r>0?`Your best session is <b>${best.name}</b>.`:"No session is in profit yet.":"No timed trades yet."}${none?` <span class="mute">${none} older trades have no time saved, so they are not counted here.</span>`:""}</p></div>`};
+/* Weekly report card */
+let weekOffset=0;
+const monday=d=>{const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+function weekData(list){
+  const closed=list.filter(t=>R(t)!=null),latest=closed.map(t=>t.created.slice(0,10)).sort().at(-1),start=monday(latest?latest+"T12:00":new Date());
+  start.setDate(start.getDate()+7*weekOffset);
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(start);d.setDate(d.getDate()+i);return day(d)});
+  const week=closed.filter(t=>days.includes(t.created.slice(0,10))),rs=week.map(R),n=rs.length,net=sum(rs);
+  const held=n?100*rs.filter(v=>v>=-1.05).length/n:0;
+  const win=n?100*rs.filter(v=>v>0).length/n:0,score=(net>0?50:net>=-1?25:5)+Math.min(1,win/50)*20+held*.3,grade=!n?"–":score>=90?"A":score>=75?"B":score>=60?"C":score>=45?"D":"F";
+  const faults={};week.forEach(t=>t.mistake&&(faults[t.mistake]=(faults[t.mistake]||0)+1));
+  const fault=Object.entries(faults).sort((a,b)=>b[1]-a[1])[0]?.[0];
+  const fix=!n?"Journal a trade":fault?"Cut: "+fault:held<100?"Honour your stop":win<34?"Wait for your best entry":n>15?"Take fewer trades":"Keep doing this";
+  const top=sessionRows(week).filter(s=>s.n).sort((a,b)=>b.r-a.r)[0];
+  return{start,end:new Date(days[6]+"T12:00"),n,net,win,held,grade,fix,rs,green:days.filter(k=>sum(week.filter(t=>t.created.startsWith(k)).map(R))>0).length,days:days.filter(k=>week.some(t=>t.created.startsWith(k))).length,traded:days.map(k=>week.some(t=>t.created.startsWith(k))),best:n?Math.max(...rs):0,worst:n?Math.min(...rs):0,session:top?top.name:"–",
+    daily:days.map(k=>sum(week.filter(t=>t.created.startsWith(k)).map(R)))};
+}
+/* Share cards. All artwork is generated here from a seed, so "New variation" redraws it. */
+const P_SANS='"Segoe UI",Inter,system-ui,sans-serif';
+const THEMES=[
+ {name:"Orbit",art:"orbit",bg:["#0a0f2c","#02030a"],a:"#5b8cff",b:"#22e3a1"},
+ {name:"Summit",art:"summit",bg:["#1b1033","#06040f"],a:"#ff8a5c",b:"#7a5cff"},
+ {name:"Aurora",art:"aurora",bg:["#031a1c","#01060a"],a:"#27f5b0",b:"#4aa8ff"},
+ {name:"Towers",art:"towers",bg:["#11161f","#040507"],a:"#22e3a1",b:"#0f8f6a"},
+ {name:"Sunset drive",art:"sunset",bg:["#24063a","#07010f"],a:"#ff3d9a",b:"#ffb02e"},
+ {name:"Warp",art:"warp",bg:["#060608","#000000"],a:"#e8ecff",b:"#8a5bff"},
+ {name:"Liquid",art:"liquid",bg:["#f7f8fc","#e6e9f5"],a:"#7c5cff",b:"#00c2a8",light:true},
+ {name:"Contour",art:"contour",bg:["#faf4e6","#eee3c9"],a:"#c4622d",b:"#2f6f5e",light:true},
+ {name:"Candle city",art:"city",bg:["#071426","#02050b"],a:"#ffd166",b:"#22e3a1"},
+ {name:"Bloom",art:"bloom",bg:["#1a0710","#060104"],a:"#ff5c8a",b:"#ffd27a"}];
+let theme=0, player="", seed=1;
+function drawArt(x,t,sd){
+  let s=sd*9973+theme*131+7;const rnd=()=>(s=(s*48271)%2147483647)/2147483647;
+  const dot=(a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+  const glow=(a,b,r,c)=>{const g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,c+"88");g.addColorStop(1,c+"00");x.fillStyle=g;x.fillRect(a-r,b-r,2*r,2*r)};
+  glow(820,620,520,t.a);glow(180,900,420,t.b);
+  if(t.art=="orbit"){const cx=730,cy=680;for(let i=1;i<=6;i++){const rx=70*i,ry=rx*.42,tilt=-.35;x.strokeStyle=(i%2?t.a:t.b)+"77";x.lineWidth=2;x.beginPath();x.ellipse(cx,cy,rx,ry,tilt,0,7);x.stroke();
+      const q=rnd()*7,px=Math.cos(q)*rx,py=Math.sin(q)*ry;x.shadowColor=t.b;x.shadowBlur=25;dot(cx+px*Math.cos(tilt)-py*Math.sin(tilt),cy+px*Math.sin(tilt)+py*Math.cos(tilt),8+rnd()*16,i%2?t.b:t.a);x.shadowBlur=0}
+    const g=x.createRadialGradient(cx-25,cy-25,5,cx,cy,80);g.addColorStop(0,"#fff");g.addColorStop(.4,t.a);g.addColorStop(1,"#0a0f2c");dot(cx,cy,72,g);for(let i=0;i<120;i++)dot(rnd()*1080,rnd()*900,rnd()*2,"#ffffff88")}
+  if(t.art=="summit"){dot(780,540,110,t.a);let tip=[0,9999];["#5a3f8f","#3b2a66","#1f1640"].forEach((c,k)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,1000);for(let a=0;a<=1080;a+=90){const b=Math.max(650,620+k*90+rnd()*170-90-(k==0?140*Math.exp(-((a-720)**2)/30000):0))+(k==0?30:0);x.lineTo(a,b);if(k==0&&b<tip[1])tip=[a,b]}x.lineTo(1080,1000);x.fill()});
+    x.fillStyle="#fff";x.fillRect(tip[0]-3,tip[1]-80,6,80);x.fillStyle=t.a;x.beginPath();x.moveTo(tip[0]+3,tip[1]-80);x.lineTo(tip[0]+75,tip[1]-60);x.lineTo(tip[0]+3,tip[1]-38);x.fill()}
+  if(t.art=="aurora")for(let k=0;k<46;k++){const y=470+k*8,p=rnd()*.5+k*.09;x.strokeStyle=(k%3?t.a:t.b)+"30";x.lineWidth=5+rnd()*18;x.beginPath();for(let a=0;a<=1080;a+=30){const b=y+Math.sin(a/170+p+sd)*80+Math.sin(a/61+p*3)*22;a?x.lineTo(a,b):x.moveTo(a,b)}x.stroke()}
+  if(t.art=="towers")for(let i=0;i<8;i++){const a=150+i*108,h=70+i*34+rnd()*90,y=900,w=58,d=26;const face=(pts,c)=>{x.fillStyle=c;x.beginPath();pts.forEach((p,n)=>n?x.lineTo(...p):x.moveTo(...p));x.fill()};
+      face([[a,y],[a,y-h],[a+w,y-h],[a+w,y]],t.a);face([[a+w,y],[a+w,y-h],[a+w+d,y-h-d],[a+w+d,y-d]],t.b);face([[a,y-h],[a+d,y-h-d],[a+w+d,y-h-d],[a+w,y-h]],"#b8ffe2")}
+  if(t.art=="sunset"){const g=x.createLinearGradient(0,480,0,800);g.addColorStop(0,t.b);g.addColorStop(1,t.a);dot(540,720,230,g);for(let i=0;i<7;i++){x.fillStyle=t.bg[0];x.fillRect(290,720+i*28,500,5+i*2.5)}x.fillStyle="#0d0220";x.fillRect(0,800,1080,120);x.strokeStyle=t.a+"aa";x.lineWidth=2;
+    for(let i=-9;i<=9;i++){x.beginPath();x.moveTo(540+i*25,800);x.lineTo(540+i*150,920);x.stroke()}for(let y=800;y<920;y+=6+(y-800)*.3){x.beginPath();x.moveTo(0,y);x.lineTo(1080,y);x.stroke()}
+    for(let a=0;a<1080;a+=46){const h=20+rnd()*90;x.fillStyle="#12032a";if(Math.abs(a-540)>240)x.fillRect(a,800-h,40,h)}}
+  if(t.art=="warp")for(let i=0;i<420;i++){const q=rnd()*7,r=60+rnd()*620,len=14+r*.22;x.strokeStyle=(i%4?t.b:t.a)+(i%3?"88":"ff");x.lineWidth=.5+r/240;x.beginPath();x.moveTo(720+Math.cos(q)*r,660+Math.sin(q)*r*.7);x.lineTo(720+Math.cos(q)*(r+len),660+Math.sin(q)*(r+len)*.7);x.stroke()}
+  if(t.art=="liquid")for(let i=0;i<7;i++){const cx=420+rnd()*560,cy=520+rnd()*340,r=55+rnd()*110,p=rnd()*7;const g=x.createLinearGradient(cx-r,cy-r,cx+r,cy+r);g.addColorStop(0,i%2?t.a:t.b);g.addColorStop(1,i%2?"#ff9ad5":"#4aa8ff");x.fillStyle=g;x.globalAlpha=.82;x.shadowColor="#0003";x.shadowBlur=35;x.shadowOffsetY=18;
+      x.beginPath();for(let k=0;k<=60;k++){const q=k/60*Math.PI*2,m=r*(1+.16*Math.sin(3*q+p)+.08*Math.sin(5*q-p));k?x.lineTo(cx+Math.cos(q)*m,cy+Math.sin(q)*m):x.moveTo(cx+Math.cos(q)*m,cy+Math.sin(q)*m)}x.fill();x.shadowBlur=0;x.shadowOffsetY=0;x.globalAlpha=1;dot(cx-r*.3,cy-r*.35,r*.14,"#ffffffaa")}
+  if(t.art=="contour"){const p=[rnd()*7,rnd()*7,rnd()*7];for(let i=1;i<=26;i++){x.strokeStyle=(i%5?t.b:t.a)+(i%5?"66":"ee");x.lineWidth=i%5?2:4;x.beginPath();for(let k=0;k<=120;k++){const q=k/120*Math.PI*2,m=i*21*(1+.2*Math.sin(2*q+p[0]+i*.06)+.12*Math.sin(3*q+p[1])+.07*Math.sin(7*q+p[2]-i*.1));const a=760+Math.cos(q)*m,b=670+Math.sin(q)*m*.75;k?x.lineTo(a,b):x.moveTo(a,b)}x.stroke()}}
+  if(t.art=="city"){for(let i=0;i<90;i++)dot(rnd()*1080,100+rnd()*600,rnd()*2,"#ffffff77");dot(880,520,62,"#fff2c4");for(let i=0;i<17;i++){const a=40+i*60,h=80+rnd()*200+i*7,up=rnd()<.7,c=up?t.b:"#ff5c7a";x.fillStyle=c;x.fillRect(a+21,900-h-40,4,40);x.fillStyle=c+"33";x.fillRect(a,900-h,46,h);x.strokeStyle=c;x.lineWidth=2;x.strokeRect(a,900-h,46,h);
+      for(let y=900-h+16;y<880;y+=26)for(let k=0;k<2;k++)if(rnd()<.55){x.fillStyle=t.a;x.fillRect(a+10+k*18,y,8,11)}}}
+  if(t.art=="bloom"){const p=rnd()*7;for(let i=380;i>0;i--){const q=i*2.39996+p,r=16*Math.sqrt(i);x.save();x.translate(730+Math.cos(q)*r,670+Math.sin(q)*r);x.rotate(q);x.fillStyle=(i%3?t.a:t.b)+(i>260?"66":"dd");x.beginPath();x.ellipse(0,0,6+r*.075,3+r*.028,0,0,7);x.fill();x.restore()}}
+}
+function drawCard(cv,w){
+  const t=THEMES[theme],x=cv.getContext("2d"),W=1080,H=1350,ink=t.light?"#14161f":"#ffffff",soft=t.light?"#14161f99":"#ffffff99";
+  const res=w.net>0?(t.light?"#0a8f63":"#22e3a1"):w.net<0?(t.light?"#d12f4f":"#ff5c7a"):ink;
+  const text=(s,a,b,size,color=ink,align="left",weight=700,max)=>{x.font=`${weight} ${size}px ${P_SANS}`;x.fillStyle=color;x.textAlign=align;max?x.fillText(s,a,b,max):x.fillText(s,a,b)};
+  x.save();const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,t.bg[0]);g.addColorStop(1,t.bg[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.save();x.beginPath();x.rect(0,0,W,920);x.clip();drawArt(x,t,seed);
+  const scrim=x.createLinearGradient(0,0,0,560);scrim.addColorStop(0,t.bg[0]+"ee");scrim.addColorStop(.75,t.bg[0]+"88");scrim.addColorStop(1,t.bg[0]+"00");x.fillStyle=scrim;x.fillRect(0,0,W,560);x.restore();
+  x.save();x.translate(70,89);x.scale(.36,.36);x.translate(-100,-100);x.translate(53,0);x.lineCap="round";x.lineJoin="round";
+  x.strokeStyle=x.fillStyle=t.light?"#0a8f63":"#22e3a1";x.lineWidth=6;x.stroke(new Path2D("M62 32V168"));x.beginPath();x.roundRect(47,50,30,100,6);x.fill();
+  x.strokeStyle=ink;x.lineWidth=18;x.stroke(new Path2D("M62 56h38a29 29 0 0 1 0 58H78M104 114l40 38"));x.restore();text("RECAP",138,100,32,ink);if(player)text(player,1010,100,32,ink,"right",700,420);
+  text("WEEKLY RESULT",70,215,30,soft,"left",600);text(w.n?sign(w.net)+"R":"–",64,390,190,res,"left",800,940);
+  const f=d=>d.toLocaleDateString("en",{day:"numeric",month:"short"});
+  text(`${f(w.start)} – ${f(w.end)} ${w.end.getFullYear()}`,70,455,32,soft,"left",500);
+  /* equity curve of the week */
+  let run=0;const pts=[0,...w.rs.map(v=>run+=v)],lo=Math.min(...pts),span=Math.max(...pts)-lo||1;
+  if(w.n){const at=i=>[70+i/(pts.length-1)*940,885-(pts[i]-lo)/span*130];x.beginPath();pts.forEach((_,i)=>i?x.lineTo(...at(i)):x.moveTo(...at(i)));
+    x.strokeStyle=t.bg[1];x.lineWidth=16;x.lineJoin="round";x.stroke();x.strokeStyle=res;x.lineWidth=7;x.shadowColor=res;x.shadowBlur=20;x.stroke();x.shadowBlur=0;
+    const[a,b]=at(pts.length-1);x.fillStyle=res;x.beginPath();x.arc(a,b,14,0,7);x.fill()}
+  const cells=[["Win rate",Math.round(w.win)+"%"],["Trades",w.n],["Best trade",sign(w.best)+"R"],["Worst trade",sign(w.worst)+"R"],["Best session",w.session],["Green days",w.green+" of "+w.days]];
+  cells.forEach(([l,v],i)=>{const a=70+(i%3)*320,b=950+Math.floor(i/3)*150;x.fillStyle=t.light?"#ffffffaa":"#ffffff10";x.strokeStyle=t.light?"#14161f1c":"#ffffff1f";x.lineWidth=2;x.beginPath();x.roundRect(a,b,300,130,24);x.fill();x.stroke();
+    text(l,a+26,b+44,25,soft,"left",500);text(String(v),a+26,b+100,46,ink,"left",800,250)});
+  x.fillStyle=t.a;x.fillRect(70,1278,90,7);text("Results in R. Not financial advice.",1010,1290,24,soft,"right",500);
+  x.restore();
+}
+function shareCard(){const a=document.createElement("a");a.href=$("#card").toDataURL("image/png");a.download="share-card-"+THEMES[theme].name.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png";a.click();toast("Saved to your Downloads ✓")}
+pages["Report card"]=()=>`<div class="card"><div class="row"><button onclick="weekOffset--;render(true)">← Earlier</button><button onclick="weekOffset++;render(true)">Later →</button><button class="on" onclick="shareCard()">⬇ Save image to share</button></div>
+  <div class="chips" style="margin-top:14px">${THEMES.map((t,i)=>`<button class="${i==theme?"on":""}" onclick="theme=${i};render(true)">${t.name}</button>`).join("")}</div>
+  <div class="row" style="max-width:520px;margin-top:10px"><input maxlength="18" placeholder="Name on the card (optional)" value="${esc(player)}" onchange="player=this.value.trim();setTimeout(()=>render(true),0)"><button onclick="seed++;render(true)">✨ New variation</button></div>
+  <canvas id="card" width="1080" height="1350"></canvas><small class="mute">The card shows results in R, never money or account names. "New variation" generates fresh artwork in the same style.</small></div>`;
+render();load();setInterval(load,3000);
+</script></body></html>
