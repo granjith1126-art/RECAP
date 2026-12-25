@@ -41,7 +41,7 @@ function check(t, bars, price) {
 
 // Balance and drawdown: trades plus payouts, deposits and withdrawals, in date order.
 function ledger(a, mine, money, today) {
-  const prop = a.kind === "prop", start = prop ? a.balance || 0 : 0, max = a.max_loss || 0;
+  const prop = a.kind === "prop", start = a.balance || 0, max = a.max_loss || 0;
   const events = [
     ...mine.filter((t) => t.result !== "Open").map((t) => ({ d: t.closed || t.created.slice(0, 10), at: t.at || 0, v: money(t), trade: true })),
     ...(a.moves || []).map((m) => ({ d: m.date, at: Infinity, v: m.type === "deposit" ? m.amount : -m.amount })),
